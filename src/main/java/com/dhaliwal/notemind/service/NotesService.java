@@ -11,6 +11,9 @@ import java.util.List;
 
 @Service
 public interface NotesService {
+    record SummaryStatus(boolean summaryPending, String summary, SummaryType summaryType) {}
+
+    SummaryStatus getSummaryStatus(Long id);
 
     NoteDto createNote(NoteDto noteDto, MultipartFile image);
 

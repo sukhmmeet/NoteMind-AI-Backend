@@ -48,6 +48,11 @@ public class NoteController {
         return ResponseEntity.ok(ApiResponse.success(notesService.getNoteById(id)));
     }
 
+    @GetMapping("/{id}/summary-status")
+    public ApiResponse<NotesService.SummaryStatus> getSummaryStatus(@PathVariable long id) {
+        return ApiResponse.success(notesService.getSummaryStatus(id));
+    }
+
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<NoteDto>> updateNote(
             @PathVariable long id,

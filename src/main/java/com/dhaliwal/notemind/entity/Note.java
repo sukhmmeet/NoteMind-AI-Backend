@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -17,6 +19,7 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 @Table(indexes = {
+        @Index(name = "idx_note_enrichment_due", columnList = "enrichment_due"),
         @Index(name = "idx_note_user_updated", columnList = "user_id, updatedAt"),
         @Index(name = "idx_note_folder", columnList = "folder_id")
 })
@@ -36,6 +39,12 @@ public class Note {
 
     @Column(columnDefinition = "TEXT")
     private String summary;
+
+    @Column(name = "enrichment_job")
+    private UUID enrichmentJob;
+
+    @Column(name = "enrichment_due")
+    private Instant enrichmentDue;
 
     @Enumerated(EnumType.STRING)
     @Builder.Default

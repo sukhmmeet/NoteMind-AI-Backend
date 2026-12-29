@@ -14,6 +14,14 @@ import java.util.List;
 
 @Repository
 public interface NoteRepository extends JpaRepository<Note, Long> {
+    @Query(value = "select * from note where enrichment_due <= current_timestamp " +
+            "order by enrichment_due, id limit 1 for update skip locked", nativeQuery = true)
+    java.util.Optional<Note> claimDueEnrichment();
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select n from Note n where n.id = :id")
+    java.util.Optional<Note> lockForEnrichment(@Param("id") Long id);
+
     long countByUserId(Long userId);
 
     @EntityGraph(attributePaths = {"tags", "folder"})

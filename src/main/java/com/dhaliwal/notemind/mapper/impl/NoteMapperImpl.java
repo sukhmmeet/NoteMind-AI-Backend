@@ -32,6 +32,7 @@ public class NoteMapperImpl implements NoteMapper {
                 .title(note.getTitle())
                 .content(note.getContent())
                 .summary(note.getSummary())
+                .summaryPending(note.getEnrichmentJob() != null)
                 .imageUrl(note.getImageUrl())
                 .createdAt(note.getCreatedAt())
                 .updatedAt(note.getUpdatedAt())

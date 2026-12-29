@@ -1,0 +1,190 @@
+* { box-sizing:border-box }
+:root { font:14px/1.5 "Inter","Segoe UI",Arial,sans-serif; color:#191919; --line:#e5e5e5; --muted:#696969 }
+body:has(dialog[open]) {overflow:hidden}
+button,input,select,textarea {font:inherit;color:inherit}
+button {display:flex;align-items:center;gap:9px;cursor:pointer;border:0;background:none;padding:0;text-align:left}
+button:disabled {opacity:.45;cursor:default}
+:focus-visible {outline:2px solid #191919;outline-offset:3px}
+:where(button,input,textarea,select,[tabindex]) {scroll-margin:10px}
+.srOnly,.skip:not(:focus) {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus {position:fixed;z-index:10;top:10px;left:10px;background:#191919;color:white;padding:12px 16px;border-radius:7px}
+#page-heading:focus {outline:none}
+.shell main,.shell aside,.intro>div,.noteTools select {min-width:0}
+button,select {touch-action:manipulation}
+svg {flex-shrink:0}
+.lucide {stroke-width:1.75}
+.lucide[width="24"] {width:18px;height:18px}
+h1,h2,h3,p {margin:0}
+h1,h2,h3,strong {font-weight:600}
+h1 {font-size:clamp(26px,2.45vw,36px);letter-spacing:-.045em;line-height:1.25;overflow-wrap:anywhere}
+h2 {font-size:20px;letter-spacing:-.035em}
+h3 {font-size:17px;letter-spacing:-.025em}
+p,small {color:var(--muted)}
+small {font-size:13px}
+span,h3,header strong {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shell {display:grid;grid-template-columns:246px minmax(0,1fr)}
+.collapsed {grid-template-columns:minmax(0,1fr)}
+aside,.drawer[open] {display:flex;flex-direction:column;height:100dvh;position:sticky;top:0;background:#f9f9f9;border-right:1px solid var(--line)}
+.brand,header,.label,.profile,.intro,.heading,.stats>div,.meta,footer {display:flex;align-items:center}
+.brand {gap:9px;font-size:21px;letter-spacing:-.8px;font-weight:700;padding:0 19px 0 24px;height:74px;flex:none}
+.plain {justify-content:center;width:34px;height:34px;color:#555;border-radius:6px;flex:none}
+.brand button,.label button,kbd,.meta time,.folderList small {margin-left:auto}
+.plain:hover,nav button:hover,.results button:hover {background:#eee;color:#111}
+nav {padding:10px 14px;flex:1;overflow:auto;overscroll-behavior:contain}
+nav>button,.results button {padding:10px 12px;gap:12px;color:#515151;width:100%;border-radius:7px;margin-bottom:4px;font-weight:500}
+nav button[aria-current] {background:#eaeaea;color:#111;font-weight:600}
+nav .search {background:white;box-shadow:0 1px 2px #00000008;border:1px solid #dedede;color:#666;margin-bottom:22px;padding-block:8px}
+kbd {font:12px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.label {margin:29px 5px 8px 12px;color:#747474;font-weight:600;font-size:12px}
+.profile {border-top:1px solid var(--line);padding:19px 22px;gap:12px;font-weight:600}
+.profile b {background:#232323;color:white;display:grid;place-items:center;border-radius:50%;width:36px;height:36px;font-size:13px;font-weight:500}
+.profile small {display:block;font-size:12px;font-weight:400}
+header {height:64px;border-bottom:1px solid var(--line);gap:12px;color:var(--muted);padding:0 3.4%;font-size:13px}
+header strong {color:#222}
+header button:last-child {margin-left:auto}
+.profile>div {min-width:0}
+.profile span {display:block}
+.profile b,.profile button {flex:none}
+.profile button {margin-left:auto}
+.profile {padding-inline:14px;gap:8px}
+.content {width:90%;max-width:1100px;margin:clamp(32px,4vw,60px) auto 70px}
+.intro,.heading {justify-content:space-between;gap:15px}
+.intro {margin-bottom:30px}
+.intro p {margin-top:6px}
+.noteActions {display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.importPdf {border:1px solid #aaa;border-radius:8px;padding:9px 14px;white-space:nowrap;justify-content:center;font-weight:500}
+.importPdf:hover {background:#f5f5f5}
+input.pdfPicker[hidden] {display:none}
+.details>small {display:block;margin-bottom:10px}
+@media(max-width:600px){.noteActions button {flex:1}}
+.primary {border-radius:8px;background:#191919;color:white;font-weight:500;padding:10px 17px;white-space:nowrap;box-shadow:0 1px 2px #0001}
+.primary:hover {background:#363636}
+.stats,.folderList,article {border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);padding:23px 0}
+.stats>div {padding-left:clamp(14px,2.1vw,34px);gap:16px}
+.stats>div+div {border-left:1px solid var(--line)}
+.stats svg.lucide {width:42px;height:42px;background:#f5f5f5;border-radius:10px;padding:11px}
+.stats b {display:block;font-size:25px;line-height:1.25;font-weight:600;letter-spacing:-1px}
+section {margin-top:36px}
+.heading {margin-bottom:16px}
+.heading button {color:#606060;font-size:13px;gap:6px}
+.heading button:hover,footer button:not(.primary):hover,header button:hover {color:#111;text-decoration:underline}
+.heading button svg.lucide {width:16px}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article {position:relative}
+article:hover,.folderList button:hover {background:#fafafa;border-color:#c5c5c5}
+.card {width:100%;display:block}
+.openNote {display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:inherit}
+.openNote::after {content:"";position:absolute;inset:0}
+.openNote:focus-visible {outline:none}
+article:has(.openNote:focus-visible) {outline:2px solid #191919;outline-offset:-3px}
+.art {display:block;width:100%;height:106px;background-color:#f8f8f8;background-image:radial-gradient(#00000015 .75px,transparent .9px);background-size:12px 12px;border-bottom:1px solid #eee}
+img.art {object-fit:cover}
+.noteTools,.noteTools div {display:flex;gap:8px;align-items:center}
+.noteTools {margin-bottom:18px}
+.noteTools select {width:auto;max-width:42%;padding:8px;font-size:13px}
+.noteTools div {margin-left:auto;gap:3px}
+.noteTools [aria-pressed=true] {background:#eee;color:#111}
+.noteRows {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.noteRows .card {display:flex;gap:12px;padding:12px}
+.noteRows .art {width:90px;height:65px;border-radius:6px}
+.noteRows .details {padding:0;min-width:0;flex:1}
+.noteRows .details p {white-space:nowrap;text-overflow:ellipsis;height:auto;display:block;margin:1px 0 5px}
+@media(max-width:520px){
+  .noteRows .art {display:none}
+  .noteTools select {padding:8px 2px;flex:1}
+}
+.details {padding:17px 18px}
+.details p {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:13.5px;line-height:1.55;height:3.1em;margin:6px 0 19px}
+.meta {gap:6px;font-size:12px;color:var(--muted)}
+time {white-space:nowrap}
+.folderList button {width:100%;gap:12px;padding:15px 20px;font-weight:500}
+.folderList button+button {border-top:1px solid #eee}
+.folderList button:focus-visible,.results button:focus-visible {outline-offset:-3px}
+.folderList small {white-space:nowrap;font-weight:400}
+.empty {padding:40px;text-align:center;background:#fafafa}
+.connection {min-height:100dvh;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;padding:24px;text-align:center}
+[role=alert] {overflow-wrap:anywhere}
+p[role=alert] {padding:12px 14px;background:#f5f5f5;border-left:3px solid #191919;color:#222;border-radius:4px}
+dialog {width:min(92vw,480px);border:none;border-radius:14px;padding:25px;color:inherit;box-shadow:0 14px 80px #0002}
+dialog::backdrop {background:#0005}
+dialog {overscroll-behavior:contain;max-height:92dvh}
+form {display:grid;gap:15px}
+form .heading {margin:0}
+input,select,textarea {display:block;width:100%;min-width:0;border:1px solid #909090;background:white;padding:11px 12px;border-radius:7px}
+input::placeholder,textarea::placeholder {color:#696969;opacity:1}
+input[aria-invalid=true] {box-shadow:inset 0 0 0 1px #171717}
+textarea {resize:vertical;min-height:25vh;line-height:1.7}
+footer {justify-content:flex-end;gap:22px}
+.results {margin-top:12px;max-height:45vh;overflow:auto}
+.small {display:none}
+@media(max-width:1100px){
+  .shell:not(.collapsed) {grid-template-columns:218px minmax(0,1fr)}
+  .content {width:92%}
+  .stats>div {gap:9px}
+  .details {padding:14px}
+  .grid {gap:12px}
+  .meta {font-size:11px}
+}
+@media(max-width:930px){
+  .shell:not(.collapsed) {display:block}
+  aside,.desktop {display:none}
+  .small {display:flex}
+  .drawer[open] {position:fixed;inset:0 auto 0 0;width:min(85vw,280px);max-height:100dvh;margin:0;padding:0;border-radius:0}
+  header {gap:7px;padding:0 3%}
+  .drawer .brand {height:64px}
+  .drawer .profile {padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .drawer .search kbd {display:none}
+}
+@media(min-width:601px) and (max-width:800px), (min-width:931px) and (max-width:1010px){
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid article:last-child:nth-child(odd) {grid-column:1/-1}
+}
+@media(max-width:710px){
+  .shell,.shell:not(.collapsed) {display:block}
+  .content {width:90%;margin-top:28px}
+  .intro {align-items:center;gap:10px;margin-bottom:22px}
+  .intro p {font-size:12px}
+  .primary {padding:9px 12px;font-size:13px;gap:5px}
+  .stats {grid-template-columns:repeat(2,1fr);row-gap:18px;padding:17px 0}
+  .stats>div:nth-child(3) {border:none}
+  .stats b {font-size:20px}
+  .stats small {font-size:12px}
+  .stats svg.lucide {width:35px;height:35px;padding:8px}
+  section {margin-top:26px}
+  .meta {font-size:12px}
+  .details {padding:16px}
+  .folderList button {padding:14px;gap:8px}
+  header {height:54px}
+  header span {display:none}
+  header span+svg {display:none}
+  dialog:not(.writer,.drawer) {padding:18px}
+}
+@media(max-width:600px){
+  .grid {grid-template-columns:minmax(0,1fr)}
+  .intro {display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .intro .primary {justify-content:center}
+  .noteTools {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .noteTools select {width:100%;max-width:none;padding:8px}
+  .noteTools select:first-of-type:not(:last-of-type) {grid-column:1/-1}
+  .stats>div {padding-left:10px;gap:7px}
+  .stats {padding-block:14px}
+  .art {height:96px}
+}
+@media(max-width:930px),(pointer:coarse){
+  .plain {width:44px;height:44px}
+  button:not(.openNote),select {min-height:44px}
+  input,select,.noteTools select {font-size:16px}
+  .heading {margin-bottom:8px}
+  .heading button {min-width:44px;justify-content:center}
+  .heading h2 {font-size:19px}
+}
+@media(max-width:360px){
+  .stats svg.lucide {display:none}
+  .stats>div {padding-left:16px}
+}
+@media(forced-colors:active){
+  :focus-visible {outline-color:Highlight}
+  button[aria-current=page],button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
+  .primary,.card,.recall,.option {border:1px solid ButtonText}
+}

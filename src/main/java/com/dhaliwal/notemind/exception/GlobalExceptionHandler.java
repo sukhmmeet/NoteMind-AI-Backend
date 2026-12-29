@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponse<Void>> handleOversizedUpload() {
+        return ResponseEntity.status(413).body(ApiResponse.error("Upload exceeds the server size limit."));
+    }
 
     @ExceptionHandler({
             UsernameAlreadyExistsException.class,

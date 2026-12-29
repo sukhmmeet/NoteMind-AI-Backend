@@ -1,0 +1,80 @@
+.writer {
+  width:min(1160px,94vw);
+  height:min(810px,90dvh);
+  padding:0;
+  overflow:hidden;
+}
+.writer[open], .paper, .study:not([hidden]) {display:flex;flex-direction:column}
+.writerBar, .writerBody, .studyTabs, .paging {display:flex}
+.writerBar {padding:14px 18px;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.writerBar select {width:auto;max-width:38%;padding:7px;background:white}
+.returnLabel {display:none}
+.studyToggle {margin-left:auto;border-radius:6px;padding:8px 12px}
+.studyToggle[aria-expanded=true],.studyToggle:hover,.option:hover,.recall:hover {background:#ededed}
+.writerBody,.paper,.paper textarea {flex:1;min-height:0;min-width:0}
+.paper {padding:clamp(22px,4vw,62px);gap:18px}
+.paper input,.paper textarea {border:none;border-radius:0;padding:0}
+.paper input {font-weight:600;font-size:clamp(22px,2.3vw,34px);letter-spacing:-.035em}
+.paper textarea {resize:none;line-height:1.8;font-size:16px;color:#353535}
+.paper {overflow:auto}
+.paper textarea {min-height:120px}
+.paper input[hidden] {display:none}
+.paperFoot {display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px}
+.paperFoot small {margin-left:auto}
+.paperFoot button:hover {text-decoration:underline}
+.attachment {width:100%;height:clamp(90px,21vh,210px);object-fit:contain;background:#fafafa;border-radius:8px}
+.paper :focus-visible {outline:2px solid #333;outline-offset:6px}
+.paper input,.paperFoot,.attachment {flex-shrink:0}
+.paper,.study {overscroll-behavior:contain;scroll-padding-block:18px}
+.study {margin:0;width:38%;min-width:330px;background:#fafafa;border-left:1px solid var(--line);padding:26px;overflow:auto;gap:16px;overflow-wrap:anywhere}
+.study>* {flex:none}
+.study h3,.recall span {white-space:normal;overflow-wrap:anywhere;overflow:visible}
+.study .option {overflow-wrap:anywhere}
+.study .summaryText {white-space:pre-wrap}
+.generation {display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.generation :is(label,select) {flex:1;min-width:105px}
+.generation label {font-size:13px}
+.generation input {margin-top:4px}
+.generation .primary {justify-content:center;flex:1;padding-inline:12px;min-height:44px}
+.saveError {max-height:25dvh;overflow:auto;flex:none}
+.writerBar select:disabled {opacity:1;color:#606060;background:#fafafa;border-color:#ddd}
+.studyTabs {position:sticky;top:-1px;z-index:1;background:#fafafa}
+.study {scroll-padding-top:72px;padding-top:1px}
+.studyTabs button:focus-visible {outline-offset:-3px}
+.study p,.study li {line-height:1.8;color:#383838;font-size:15px}
+.study ul {padding-left:18px;margin:0}
+.study li+li {margin-top:10px}
+.studyTabs {border-bottom:1px solid #ddd;justify-content:space-between}
+.studyTabs button {padding:15px 4px 12px;border-bottom:2px solid transparent;color:var(--muted)}
+.studyTabs button[aria-pressed=true] {color:#111;font-weight:600;border-color:currentColor}
+.recall,.option {border:1px solid var(--line);border-radius:10px;background:white;padding:14px;display:block}
+.recall {min-height:200px;text-align:center;font-size:17px}
+.recall small {display:block;margin-top:18px}
+.paging {justify-content:space-between}
+@media(max-width:800px){
+  .writer {width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  .writerBar {padding:max(8px,env(safe-area-inset-top)) 10px 8px;gap:7px;border-bottom:1px solid var(--line)}
+  .writerBar select {flex:1}
+  .studyToggle {padding:7px 10px;gap:6px}
+  .studyToggle[aria-expanded=true] .studyLabel {display:none}
+  .studyToggle[aria-expanded=true] .returnLabel {display:inline}
+  .study {width:100%;min-width:0;padding:1px 20px 20px;border:none}
+  .writerBody :is(.study,.paper) {padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .writerBody:has(.study:not([hidden])) .paper {display:none}
+  .paperFoot {gap:6px 14px}
+  .paper {gap:12px}
+}
+@media(max-width:520px){
+  .writerBar {display:grid;grid-template-columns:44px minmax(0,1fr) auto}
+  .writerBar select {grid-column:1/-1;grid-row:2;max-width:100%;width:100%}
+  .writerBar:has([aria-expanded=true]) select {display:none}
+  .studyToggle {margin:0;justify-content:center}
+  .writerBar .primary {justify-content:center}
+  .paperFoot small {width:100%}
+  .paper textarea {min-height:100px}
+}
+@media(max-height:480px){
+  .writer {max-height:100dvh;height:100dvh}
+  .paper {padding:16px;gap:8px}
+  .writerBar {padding-block:4px}
+}

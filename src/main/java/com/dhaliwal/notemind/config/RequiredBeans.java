@@ -17,6 +17,9 @@ public class RequiredBeans {
     }
     @Bean
     public RestTemplate restTemplate(){
-        return new RestTemplate();
+        var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(10000);
+        factory.setReadTimeout(75000);
+        return new RestTemplate(factory);
     }
 }

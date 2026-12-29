@@ -106,6 +106,26 @@ class NotesServiceImplTest {
                         Helper Methods
        ========================================================== */
 
+    @Test
+    void summaryStatusOnlyReturnsTheOwnersResult() {
+        when(noteRepository.findById(1L)).thenReturn(Optional.of(note));
+        when(securityUtils.getUserId()).thenReturn(1L, 2L);
+        assertEquals("Summary", notesService.getSummaryStatus(1L).summary());
+        assertThrows(NoteNotFoundException.class, () -> notesService.getSummaryStatus(1L));
+    }
+
+    @Test
+    void asyncCreateQueuesWorkWithoutCallingProvider() {
+        noteDto.setAsyncEnrichment(true);
+        when(securityUtils.getUserId()).thenReturn(1L);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(noteRepository.save(any(Note.class))).thenAnswer(call -> call.getArgument(0));
+        notesService.createNote(noteDto, null);
+        verify(noteMapper).toDto(argThat(n -> n.getEnrichmentJob() != null
+                && n.getEnrichmentDue() != null && n.getSummary() == null));
+        verifyNoInteractions(aiService);
+    }
+
     private MockMultipartFile createImage() {
         return new MockMultipartFile(
                 "image",

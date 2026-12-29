@@ -41,6 +41,8 @@ wrapper with `success: false` and an error `message`.
 | POST | `/auth/logout` | No | 200 | Revoke a refresh token |
 | GET | `/dashboard` | Yes | 200 | Get the current user's dashboard summary |
 | POST | `/notes` | Yes | 200 | Create a note |
+| POST | `/notes/import/pdf` | Yes | 200 | Extract an editable draft |
+| GET | `/notes/{id}/summary-status` | Yes | 200 | Check background summary generation |
 | GET | `/notes` | Yes | 200 | List notes with pagination |
 | GET | `/notes/{id}` | Yes | 200 | Get one note |
 | PUT | `/notes/{id}` | Yes | 200 | Update a note |
@@ -233,6 +235,18 @@ curl -X POST "$BASE_URL/auth/logout" \
 Returns a message-only success response.
 
 ## Notes
+
+### PDF import
+
+Send `POST /notes/import/pdf` with a multipart `file` part. The authenticated endpoint returns an unsaved draft with `title`, `content` and `pages` inside the normal response envelope. No database row is created and no AI call runs at this step. Save the reviewed draft with the usual note creation request.
+
+The PDFBox parser accepts up to 10 MB, 100 pages and 100,000 extracted characters. Invalid, encrypted or textless files return 400. The server multipart limit can reject oversized uploads with 413. There is no OCR or permanent PDF storage.
+
+### Background summaries and tags
+
+Include `"asyncEnrichment": true` in the multipart `note` JSON when creating or updating a note. Existing clients that omit this field retain the synchronous behavior. The web app opts in. A successful save returns `summaryPending: true` while processing. Poll `GET /notes/{id}/summary-status` for the owner's `summaryPending`, `summary` and `summaryType`. If the provider fails, the saved text remains available and the summary reports that it is unavailable. Explicit summary refresh remains synchronous.
+
+PostgreSQL holds a job UUID and due timestamp on the note. Each worker claims one committed row with `FOR UPDATE SKIP LOCKED`, releases the transaction before the AI call and checks the UUID again before writing results. A newer save supersedes earlier work. Interrupted jobs become eligible after three minutes. The default delay between jobs is 1,500 ms and can be changed with `notemind.enrichment.poll-ms`. Install [the two columns and index](../scripts/note-enrichment.sql) explicitly where Hibernate schema updates are disabled.
 
 ### `POST /notes`
 

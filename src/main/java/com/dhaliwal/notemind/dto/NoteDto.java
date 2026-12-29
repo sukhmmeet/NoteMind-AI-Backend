@@ -18,6 +18,9 @@ public class NoteDto implements Serializable {
     private String title;
     private String content;
     private String summary;
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
+    private boolean asyncEnrichment;
+    private boolean summaryPending;
     private SummaryType summaryType;
     private String imageUrl;
     private LocalDateTime createdAt;

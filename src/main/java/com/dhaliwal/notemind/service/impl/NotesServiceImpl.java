@@ -74,7 +74,60 @@ public class NotesServiceImpl implements NotesService {
                 || noteDto.getContent().isBlank();
     }
 
+    static void applyResponse(Note note, SummaryType summaryType, AINoteResponse response, TagRepository tagRepository) {
+        if (response == null || response.getSummary() == null || response.getSummary().isBlank()) {
+            note.setSummary(SUMMARY_UNAVAILABLE);
+            return;
+        }
+
+        note.setSummary(response.getSummary());
+        note.setSummaryType(summaryType);
+
+        Set<String> tagNames =
+                Optional.ofNullable(response.getTags())
+                        .map(HashSet::new)
+                        .orElse(new HashSet<>());
+
+        List<Tag> existingTags =
+                tagRepository.findByNameIn(tagNames);
+
+        Map<String, Tag> tagMap =
+                existingTags.stream()
+                        .collect(Collectors.toMap(Tag::getName, t -> t));
+
+        Set<Tag> finalTags = new HashSet<>();
+
+        for (String tagName : tagNames) {
+
+            Tag tag = tagMap.get(tagName);
+
+            if (tag == null) {
+                tag = tagRepository.save(
+                        Tag.builder()
+                                .name(tagName)
+                                .build()
+                );
+            }
+
+            finalTags.add(tag);
+        }
+
+        note.setTags(finalTags);
+    }
+
+    private Note prepareSummary(Note note, NoteDto input) {
+        if (!input.isAsyncEnrichment()) return enrichNote(note, input.getSummaryType());
+        note.setSummaryType(input.getSummaryType());
+        note.setSummary(null);
+        note.setTags(new HashSet<>());
+        note.setEnrichmentJob(UUID.randomUUID());
+        note.setEnrichmentDue(java.time.Instant.now());
+        return note;
+    }
+
     private Note enrichNote(Note note, SummaryType summaryType) {
+        note.setEnrichmentJob(null);
+        note.setEnrichmentDue(null);
 
         try {
 
@@ -86,48 +139,7 @@ public class NotesServiceImpl implements NotesService {
                             summaryType
                     );
 
-            if (response == null) {
-                note.setSummary(SUMMARY_UNAVAILABLE);
-                return note;
-            }
-
-            note.setSummary(
-                    Optional.ofNullable(response.getSummary())
-                            .orElse(SUMMARY_UNAVAILABLE)
-            );
-            note.setSummaryType(summaryType);
-
-            Set<String> tagNames =
-                    Optional.ofNullable(response.getTags())
-                            .map(HashSet::new)
-                            .orElse(new HashSet<>());
-
-            List<Tag> existingTags =
-                    tagRepository.findByNameIn(tagNames);
-
-            Map<String, Tag> tagMap =
-                    existingTags.stream()
-                            .collect(Collectors.toMap(Tag::getName, t -> t));
-
-            Set<Tag> finalTags = new HashSet<>();
-
-            for (String tagName : tagNames) {
-
-                Tag tag = tagMap.get(tagName);
-
-                if (tag == null) {
-                    tag = tagRepository.save(
-                            Tag.builder()
-                                    .name(tagName)
-                                    .build()
-                    );
-                }
-
-                finalTags.add(tag);
-            }
-
-            note.setTags(finalTags);
-
+            applyResponse(note, summaryType, response, tagRepository);
             return note;
 
         } catch (Exception e) {
@@ -184,7 +196,7 @@ public class NotesServiceImpl implements NotesService {
         Note saved = noteRepository.save(note);
 
 
-        saved = noteRepository.save(enrichNote(saved, noteDto.getSummaryType()));
+        saved = noteRepository.save(prepareSummary(saved, noteDto));
 
         return noteMapper.toDto(saved);
     }
@@ -200,17 +212,23 @@ public class NotesServiceImpl implements NotesService {
                 .toList();
     }
 
-            @Override
-            @Cacheable(
-                cacheNames = "userNotes",
-                key = "#root.target.getSecurityUtils().getUserId() + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort"
-            )
-            public Page<NoteDto> getAllNotes(Pageable pageable) {
-            User user = getCurrentUser();
-
-            return noteRepository.findAllByUserId(user.getId(), pageable)
+    @Override
+    public Page<NoteDto> getAllNotes(Pageable pageable) {
+        // Per-page cache keys cannot be invalidated by the existing user-only evictions.
+        return noteRepository.findAllByUserId(getCurrentUser().getId(), pageable)
                 .map(noteMapper::toDto);
-            }
+    }
+
+    // Poll the committed row directly so Redis cannot return an old pending flag.
+    @Override
+    @Transactional
+    public SummaryStatus getSummaryStatus(Long id) {
+        Long userId = securityUtils.getUserId();
+        Note note = noteRepository.findById(id)
+                .filter(n -> Objects.equals(userId, n.getUser().getId()))
+                .orElseThrow(() -> new NoteNotFoundException("Note not found"));
+        return new SummaryStatus(note.getEnrichmentJob() != null, note.getSummary(), note.getSummaryType());
+    }
 
     @Override
     @Cacheable(cacheNames = CACHE_NAME, key = "#id + ':' + #root.target.getSecurityUtils().getUserId()")
@@ -262,7 +280,7 @@ public class NotesServiceImpl implements NotesService {
         }else{
             existingNote.setImageUrl(noteDto.getImageUrl());
         }
-        Note finalNote = noteRepository.save(enrichNote(existingNote, noteDto.getSummaryType()));
+        Note finalNote = noteRepository.save(prepareSummary(existingNote, noteDto));
 
         return noteMapper.toDto(finalNote);
     }

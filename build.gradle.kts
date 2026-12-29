@@ -52,6 +52,11 @@ dependencies {
     // Gen ai
     implementation("com.google.genai:google-genai:1.0.0")
 
+	// Spring AI (Google GenAI)
+	implementation(platform("org.springframework.ai:spring-ai-bom:2.0.4"))
+	implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
+	implementation("org.springframework.ai:spring-ai-starter-model-openai")
+
     // Cloudinary
     implementation("com.cloudinary:cloudinary-http44:1.39.0")
 

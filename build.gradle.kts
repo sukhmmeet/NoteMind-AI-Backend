@@ -49,9 +49,6 @@ dependencies {
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
     implementation(kotlin("stdlib-jdk8"))
 
-    // Gen ai
-    implementation("com.google.genai:google-genai:1.0.0")
-
 	// Spring AI (Google GenAI)
 	implementation(platform("org.springframework.ai:spring-ai-bom:2.0.4"))
 	implementation("org.springframework.ai:spring-ai-starter-model-google-genai")

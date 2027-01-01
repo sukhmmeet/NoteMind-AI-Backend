@@ -1,5 +1,6 @@
 package com.dhaliwal.notemind.config;
 
+import com.dhaliwal.notemind.dto.NoteDto;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
@@ -43,13 +44,26 @@ public class RedisConfig {
     }
 
     @Bean
+    public JacksonJsonRedisSerializer<NoteDto> noteDtoRedisSerializer() {
+        ObjectMapper objectMapper = JsonMapper.builder()
+                .findAndAddModules()
+                .build();
+        return new JacksonJsonRedisSerializer<>(objectMapper, NoteDto.class);
+    }
+
+    @Bean
     public CacheManager cacheManager(
             RedisConnectionFactory connectionFactory,
-            RedisCacheConfiguration configuration) {
+            RedisCacheConfiguration configuration,
+            JacksonJsonRedisSerializer<NoteDto> noteDtoRedisSerializer) {
 
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
-        // Specify custom TTLs here if needed
+
         cacheConfigurations.put("notes", configuration.entryTtl(Duration.ofMinutes(120)));
+        cacheConfigurations.put("noteDtosV2", configuration
+                .entryTtl(Duration.ofMinutes(120))
+                .serializeValuesWith(RedisSerializationContext.SerializationPair
+                        .fromSerializer(noteDtoRedisSerializer)));
         cacheConfigurations.put("flashCards", configuration.entryTtl(Duration.ofMinutes(120)));
 
         return RedisCacheManager.builder(connectionFactory)

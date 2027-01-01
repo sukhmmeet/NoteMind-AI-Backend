@@ -48,7 +48,7 @@ public class NotesServiceImpl implements NotesService {
     @Getter
     private final SecurityUtils  securityUtils;
 
-    private static final String CACHE_NAME = "notes";
+    private static final String CACHE_NAME = "noteDtosV2";
     private static final String SUMMARY_UNAVAILABLE =
             "Summary is unavailable at this moment";
 
@@ -190,7 +190,6 @@ public class NotesServiceImpl implements NotesService {
     }
 
     @Override
-    @Cacheable(cacheNames = "userNotes", key = "#root.target.getSecurityUtils().getUserId()")
     public List<NoteDto> getAllNotes() {
         User user = getCurrentUser();
 
@@ -200,17 +199,13 @@ public class NotesServiceImpl implements NotesService {
                 .toList();
     }
 
-            @Override
-            @Cacheable(
-                cacheNames = "userNotes",
-                key = "#root.target.getSecurityUtils().getUserId() + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort"
-            )
-            public Page<NoteDto> getAllNotes(Pageable pageable) {
-            User user = getCurrentUser();
+    @Override
+    public Page<NoteDto> getAllNotes(Pageable pageable) {
+        User user = getCurrentUser();
 
-            return noteRepository.findAllByUserId(user.getId(), pageable)
+        return noteRepository.findAllByUserId(user.getId(), pageable)
                 .map(noteMapper::toDto);
-            }
+    }
 
     @Override
     @Cacheable(cacheNames = CACHE_NAME, key = "#id + ':' + #root.target.getSecurityUtils().getUserId()")
@@ -269,7 +264,7 @@ public class NotesServiceImpl implements NotesService {
 
     @Override
     @Caching(evict = {
-            @CacheEvict(cacheNames = "notes", key = "#id + ':' + #root.target.getSecurityUtils().getUserId()"),
+            @CacheEvict(cacheNames = CACHE_NAME, key = "#id + ':' + #root.target.getSecurityUtils().getUserId()"),
             @CacheEvict(cacheNames = "userNotes", key = "#root.target.getSecurityUtils().getUserId()"),
             @CacheEvict(cacheNames = "userFoldersWithNotes", key = "#root.target.getSecurityUtils().getUserId()")
     })

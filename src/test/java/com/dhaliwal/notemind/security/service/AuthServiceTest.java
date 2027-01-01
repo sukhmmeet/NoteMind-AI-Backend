@@ -2,6 +2,7 @@ package com.dhaliwal.notemind.security.service;
 
 import com.dhaliwal.notemind.entity.RefreshToken;
 import com.dhaliwal.notemind.entity.User;
+import com.dhaliwal.notemind.exception.UsernameAlreadyExistsException;
 import com.dhaliwal.notemind.repository.UserRepository;
 import com.dhaliwal.notemind.security.dto.AuthRequestDto;
 import com.dhaliwal.notemind.security.dto.AuthResponseDto;
@@ -101,8 +102,8 @@ class AuthServiceTest {
         when(userRepository.findByUsername("dhaliwal"))
                 .thenReturn(Optional.of(user));
 
-        UsernameNotFoundException exception =
-                assertThrows(UsernameNotFoundException.class,
+        UsernameAlreadyExistsException exception =
+                assertThrows(UsernameAlreadyExistsException.class,
                         () -> authService.signup(request));
 
         assertEquals("Username already exists",

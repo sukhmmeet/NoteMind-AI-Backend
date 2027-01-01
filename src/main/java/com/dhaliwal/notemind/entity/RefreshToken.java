@@ -12,21 +12,32 @@ import java.time.Instant;
 @AllArgsConstructor
 @Builder
 @Table(indexes = {
-        @Index(name = "idx_refresh_token_revoked", columnList = "token, revoked")
-})
+        @Index(name = "idx_refresh_token_user", columnList = "user_id")
+}, uniqueConstraints = @UniqueConstraint(name = "uk_refresh_token_token", columnNames = "token"))
 public class RefreshToken {
 
     @Id
-    @GeneratedValue
+    @SequenceGenerator(
+            name = "refresh_token_id_generator",
+            sequenceName = "refresh_token_id_seq",
+            allocationSize = 1
+    )
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "refresh_token_id_generator"
+    )
     private Long id;
 
-    @Column(unique = true)
+    @Column(nullable = false)
     private String token;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @Column(nullable = false)
     private Instant expiryDate;
 
+    @Column(nullable = false)
     private boolean revoked;
 }

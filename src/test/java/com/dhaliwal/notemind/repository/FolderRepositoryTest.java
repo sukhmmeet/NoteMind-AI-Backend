@@ -2,7 +2,9 @@ package com.dhaliwal.notemind.repository;
 
 import com.dhaliwal.notemind.entity.Folder;
 import com.dhaliwal.notemind.entity.User;
+import com.dhaliwal.notemind.security.refresh.RefreshTokenRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,6 +25,25 @@ class FolderRepositoryTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private NoteRepository noteRepository;
+    @Autowired
+    private FlashCardRepository flashCardRepository;
+    @Autowired
+    private QuizRepository quizRepository;
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
+
+    @BeforeEach
+    void cleanDatabase() {
+        refreshTokenRepository.deleteAll();
+        quizRepository.deleteAll();
+        flashCardRepository.deleteAll();
+        noteRepository.deleteAll();
+        folderRepository.deleteAll();
+        userRepository.deleteAll();
+    }
 
     @Test
     void findByName_shouldReturnFolder() {
@@ -135,5 +156,34 @@ class FolderRepositoryTest {
         assertThat(folders.getFirst().getName()).isEqualTo("Mine");
         folderRepository.delete(folder1);
         folderRepository.delete(folder2);
+    }
+
+    @Test
+    void findByNameAndUserIdAndCountByUserId_shouldBeUserScoped() {
+        User firstUser = new User();
+        firstUser.setUsername("scoped-folder-user");
+        firstUser.setPassword("123");
+        firstUser = userRepository.save(firstUser);
+
+        User secondUser = new User();
+        secondUser.setUsername("other-scoped-folder-user");
+        secondUser.setPassword("123");
+        secondUser = userRepository.save(secondUser);
+
+        Folder firstFolder = new Folder();
+        firstFolder.setName("Shared name");
+        firstFolder.setUser(firstUser);
+        folderRepository.save(firstFolder);
+
+        Folder secondFolder = new Folder();
+        secondFolder.setName("Shared name");
+        secondFolder.setUser(secondUser);
+        folderRepository.save(secondFolder);
+
+        Folder found = folderRepository.findByNameAndUserId("Shared name", firstUser.getId())
+                .orElseThrow();
+        assertThat(found.getUser().getId()).isEqualTo(firstUser.getId());
+        assertThat(folderRepository.countByUserId(firstUser.getId())).isEqualTo(1);
+        assertThat(folderRepository.countByUserId(secondUser.getId())).isEqualTo(1);
     }
 }

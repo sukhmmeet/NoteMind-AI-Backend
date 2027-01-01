@@ -19,19 +19,20 @@ import java.util.Set;
 @Table(indexes = {
         @Index(name = "idx_note_user_updated", columnList = "user_id, updatedAt"),
         @Index(name = "idx_note_folder", columnList = "folder_id")
-})
+}, uniqueConstraints = @UniqueConstraint(name = "uk_note_id_user", columnNames = {"id", "user_id"}))
 public class Note {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_note_user"))
     private User user;
 
+    @Column(nullable = false)
     private String title;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
     @Column(columnDefinition = "TEXT")
@@ -44,9 +45,11 @@ public class Note {
     private String imageUrl;
 
     @CreationTimestamp
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
     @UpdateTimestamp
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
     @Builder.Default

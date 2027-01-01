@@ -49,8 +49,10 @@ dependencies {
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
     implementation(kotlin("stdlib-jdk8"))
 
-    // Gen ai
-    implementation("com.google.genai:google-genai:1.0.0")
+	// Spring AI (Google GenAI)
+	implementation(platform("org.springframework.ai:spring-ai-bom:2.0.4"))
+	implementation("org.springframework.ai:spring-ai-starter-model-google-genai")
+	implementation("org.springframework.ai:spring-ai-starter-model-openai")
 
     // Cloudinary
     implementation("com.cloudinary:cloudinary-http44:1.39.0")
@@ -58,6 +60,10 @@ dependencies {
 	// redis
     implementation("org.springframework.boot:spring-boot-starter-cache")
 	implementation("org.springframework.boot:spring-boot-starter-data-redis")
+
+	// flyway
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.flywaydb:flyway-database-postgresql")
 
 	implementation(platform("org.testcontainers:testcontainers-bom:1.19.8"))
 	testImplementation("org.testcontainers:postgresql")

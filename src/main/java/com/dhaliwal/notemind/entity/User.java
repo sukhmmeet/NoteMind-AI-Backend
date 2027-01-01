@@ -15,20 +15,29 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "app_users", indexes = {
-        @Index(name = "idx_app_users_username", columnList = "username", unique = true)
+@Table(name = "app_users", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_app_users_username", columnNames = "username")
 })
 public class User implements UserDetails {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @SequenceGenerator(
+            name = "app_users_id_generator",
+            sequenceName = "app_users_id_seq",
+            allocationSize = 1
+    )
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "app_users_id_generator"
+    )
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String username;
     @Column(nullable = false)
     private String password;
 
     @OneToMany(
+            mappedBy = "user",
             fetch = FetchType.LAZY,
             orphanRemoval = true,
             cascade = CascadeType.ALL

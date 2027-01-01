@@ -2,6 +2,9 @@ package com.dhaliwal.notemind.controller;
 
 import com.dhaliwal.notemind.dto.NoteDto;
 import com.dhaliwal.notemind.entity.type.SummaryType;
+import com.dhaliwal.notemind.exception.GlobalExceptionHandler;
+import com.dhaliwal.notemind.exception.NoteNotFoundException;
+import com.dhaliwal.notemind.exception.SearchTermIsEmptyException;
 import com.dhaliwal.notemind.service.NotesService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +44,7 @@ public class NoteControllerTest {
     void setUp() {
                 mockMvc = MockMvcBuilders.standaloneSetup(new NoteController(notesService, objectMapper))
                                 .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
+                                                .setControllerAdvice(new GlobalExceptionHandler())
                                 .build();
     }
 
@@ -162,5 +166,41 @@ public class NoteControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.message").value("Summary refreshed successfully"))
                 .andExpect(jsonPath("$.data.title").value("Summary Note"));
+    }
+
+    @Test
+    void getNoteByIdReturnsNotFoundApiResponse() throws Exception {
+        when(notesService.getNoteById(404L))
+                .thenThrow(new NoteNotFoundException("Note not found"));
+
+        mockMvc.perform(get("/notes/404"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Note not found"));
+    }
+
+    @Test
+    void searchReturnsBadRequestForBlankSearchTerm() throws Exception {
+        when(notesService.searchNotes(" "))
+                .thenThrow(new SearchTermIsEmptyException("Search term is empty"));
+
+        mockMvc.perform(get("/notes/search").param("query", " "))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value("Search term is empty"));
+    }
+
+    @Test
+    void searchRequiresQueryParameter() throws Exception {
+        mockMvc.perform(get("/notes/search"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
+    }
+
+    @Test
+    void refreshSummaryRejectsUnknownSummaryType() throws Exception {
+        mockMvc.perform(get("/notes/refresh-summary/1").param("type", "UNKNOWN"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false));
     }
 }

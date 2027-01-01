@@ -26,15 +26,20 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
         Page<Note> findAllByUserId(@Param("id") Long id, Pageable pageable);
 
     @Query(value = """
-            SELECT *
-            FROM note
-            WHERE user_id = :userId
-            AND search_vector @@ plainto_tsquery('english', :query)
-            ORDER BY ts_rank(search_vector,
-                             plainto_tsquery('english', :query)) DESC
-            """,
+        SELECT n.*
+        FROM note n
+        WHERE n.user_id = :userId
+          AND n.search_vector @@ plainto_tsquery('english', :query)
+        ORDER BY ts_rank(
+            n.search_vector,
+            plainto_tsquery('english', :query)
+        ) DESC
+        """,
             nativeQuery = true)
-    List<Note> searchNotes(Long userId, String query);
+    List<Note> searchNotes(
+            @Param("userId") Long userId,
+            @Param("query") String query
+    );
 
     @Query("""
     SELECT n

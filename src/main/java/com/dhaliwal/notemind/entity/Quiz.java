@@ -30,8 +30,10 @@ public class Quiz {
     @JoinColumn(name = "note_id", nullable = false)
     private Note note;
 
+    @Column(nullable = false)
     private int questionCount;
 
     @CreationTimestamp
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 }

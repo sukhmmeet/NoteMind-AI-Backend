@@ -29,6 +29,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Collections;
 import java.util.Optional;
@@ -390,6 +394,26 @@ class NotesServiceImplTest {
         verify(noteMapper).toDto(note1);
         verify(noteMapper).toDto(note2);
     }
+
+    @Test
+    void getAllNotesPageable_ShouldReturnMappedPageForCurrentUser() {
+        when(securityUtils.getUserId()).thenReturn(1L);
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Note> notes = new PageImpl<>(List.of(note), pageable, 1);
+        when(noteRepository.findAllByUserId(1L, pageable)).thenReturn(notes);
+        when(noteMapper.toDto(note)).thenReturn(noteDto);
+
+        Page<NoteDto> result = notesService.getAllNotes(pageable);
+
+        assertEquals(List.of(noteDto), result.getContent());
+        assertEquals(1, result.getTotalElements());
+        assertEquals(0, result.getNumber());
+        verify(noteRepository).findAllByUserId(1L, pageable);
+        verify(noteMapper).toDto(note);
+    }
+
     @Test
     void getNoteById_ShouldReturnNote() {
         when(userRepository.findById(anyLong()))

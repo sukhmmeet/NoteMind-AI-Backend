@@ -13,7 +13,10 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @Table(
-        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "name"})
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_folder_user_name", columnNames = {"user_id", "name"}),
+                @UniqueConstraint(name = "uk_folder_id_user", columnNames = {"id", "user_id"})
+        }
 )
 public class Folder {
 
@@ -21,10 +24,11 @@ public class Folder {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String name;
 
-    @ManyToOne
-    @JoinColumn(name = "user_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id", nullable = false, foreignKey = @ForeignKey(name = "fk_folder_user"))
     private User user;
 
     @OneToMany(mappedBy = "folder", fetch = FetchType.LAZY)

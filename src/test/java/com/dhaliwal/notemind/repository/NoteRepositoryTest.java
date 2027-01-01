@@ -3,11 +3,19 @@ package com.dhaliwal.notemind.repository;
 import com.dhaliwal.notemind.entity.Folder;
 import com.dhaliwal.notemind.entity.Note;
 import com.dhaliwal.notemind.entity.User;
+import com.dhaliwal.notemind.security.refresh.RefreshTokenRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.EntityManager;
 
 import java.util.List;
 
@@ -16,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@Transactional
 class NoteRepositoryTest {
 
     @Autowired
@@ -24,6 +33,24 @@ class NoteRepositoryTest {
     private UserRepository userRepository;
     @Autowired
     private FolderRepository folderRepository;
+    @Autowired
+    private FlashCardRepository flashCardRepository;
+    @Autowired
+    private QuizRepository quizRepository;
+    @Autowired
+    private RefreshTokenRepository refreshTokenRepository;
+    @Autowired
+    private EntityManager entityManager;
+
+    @BeforeEach
+    void cleanDatabase() {
+        refreshTokenRepository.deleteAll();
+        quizRepository.deleteAll();
+        flashCardRepository.deleteAll();
+        noteRepository.deleteAll();
+        folderRepository.deleteAll();
+        userRepository.deleteAll();
+    }
 
     @Test
     void findAllByUserId_shouldReturnOnlyUsersNotes() {
@@ -70,6 +97,47 @@ class NoteRepositoryTest {
         List<Note> notes = noteRepository.findAllByUserId(user.getId());
 
         assertThat(notes).isEmpty();
+    }
+
+    @Test
+    void findAllByUserIdPageable_shouldReturnOrderedPagesAndUserScopedCount() {
+        User user = new User();
+        user.setUsername("paged-user");
+        user.setPassword("123");
+        user = userRepository.save(user);
+
+        User anotherUser = new User();
+        anotherUser.setUsername("other-paged-user");
+        anotherUser.setPassword("123");
+        anotherUser = userRepository.save(anotherUser);
+
+        saveNote(user, "Alpha");
+        saveNote(user, "Beta");
+        saveNote(user, "Gamma");
+        saveNote(anotherUser, "Other user's note");
+
+        Page<Note> firstPage = noteRepository.findAllByUserId(
+                user.getId(), PageRequest.of(0, 2, Sort.by("title").ascending()));
+        Page<Note> secondPage = noteRepository.findAllByUserId(
+                user.getId(), PageRequest.of(1, 2, Sort.by("title").ascending()));
+
+        assertThat(firstPage.getContent()).extracting(Note::getTitle)
+                .containsExactly("Alpha", "Beta");
+        assertThat(firstPage.getTotalElements()).isEqualTo(3);
+        assertThat(firstPage.getTotalPages()).isEqualTo(2);
+        assertThat(firstPage.getNumber()).isZero();
+        assertThat(noteRepository.countByUserId(user.getId())).isEqualTo(3);
+        assertThat(secondPage.getContent()).extracting(Note::getTitle)
+                .containsExactly("Gamma");
+        assertThat(secondPage.getTotalElements()).isEqualTo(3);
+    }
+
+    private Note saveNote(User user, String title) {
+        Note note = new Note();
+        note.setTitle(title);
+        note.setContent("Content for " + title);
+        note.setUser(user);
+        return noteRepository.save(note);
     }
     @Test
     void findNotesWithoutFolderByUserId_shouldReturnOnlyNotesWithoutFolder() {
@@ -182,6 +250,7 @@ class NoteRepositoryTest {
         noteRepository.save(note1);
         noteRepository.save(note2);
         noteRepository.flush();
+        populateSearchVector(note1, note2);
 
         List<Note> notes = noteRepository.searchNotes(user.getId(), "Spring");
 
@@ -204,6 +273,7 @@ class NoteRepositoryTest {
 
         noteRepository.save(note);
         noteRepository.flush();
+        populateSearchVector(note);
 
         List<Note> notes = noteRepository.searchNotes(user.getId(), "Blockchain");
 
@@ -236,6 +306,7 @@ class NoteRepositoryTest {
         noteRepository.save(note1);
         noteRepository.save(note2);
         noteRepository.flush();
+        populateSearchVector(note1, note2);
 
         List<Note> notes = noteRepository.searchNotes(user1.getId(), "Spring");
 
@@ -270,6 +341,7 @@ class NoteRepositoryTest {
         noteRepository.save(note2);
         noteRepository.save(note3);
         noteRepository.flush();
+        populateSearchVector(note1, note2, note3);
 
         List<Note> notes = noteRepository.searchNotes(user.getId(), "Spring");
 
@@ -277,5 +349,18 @@ class NoteRepositoryTest {
         assertThat(notes)
                 .extracting(Note::getTitle)
                 .containsExactlyInAnyOrder("Spring Boot", "Spring Security");
+    }
+
+    private void populateSearchVector(Note... notes) {
+        for (Note note : notes) {
+            entityManager.createNativeQuery("""
+                            UPDATE note
+                            SET search_vector = to_tsvector(
+                                'english', coalesce(title, '') || ' ' || coalesce(content, ''))
+                            WHERE id = :id
+                            """)
+                    .setParameter("id", note.getId())
+                    .executeUpdate();
+        }
     }
 }
